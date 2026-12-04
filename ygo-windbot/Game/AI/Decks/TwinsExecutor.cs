@@ -912,12 +912,4 @@ namespace WindBot.Game.AI.Decks
             }).Take(count).ToList();
         }
     }
-
-    [Deck("Twins", "AI_Twins", "Normal")]
-    public sealed class StandardTwinsExecutor : TwinsExecutor
-    {
-        public StandardTwinsExecutor(GameAI ai, Duel duel) : base(ai, duel) { }
-
-        protected override bool UsesUnifiedBoardWeights => false;
-    }
 }

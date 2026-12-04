@@ -158,7 +158,7 @@ def run_group(fixture, windbot, output, shard, ports, cases, variants, *, clean_
             for case in cases:
                 write_json(work / "duel-seed.json", case["duel_seed"])
                 write_json(work / "opponent.json", case["opponent"])
-                (work / "Decks" / "AI_Twins.ydk").write_text(
+                (work / "Decks" / "AI_Twins2.ydk").write_text(
                     "#main\n" + "\n".join(map(str, case["main"])) + "\n#extra\n"
                     + "\n".join(map(str, case["extra"])) + "\n")
                 row = {"id": case["id"], "hand": case["hand"], "opponent_hand": case["opponent"]["main"][:5],

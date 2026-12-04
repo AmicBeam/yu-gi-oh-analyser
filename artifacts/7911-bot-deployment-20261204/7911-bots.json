@@ -1,0 +1,7 @@
+{
+  "windbots": [
+    { "name": "双子", "deck": "Twins2" },
+    { "name": "亚马逊", "deck": "Amazoness" },
+    { "name": "海海海", "deck": "SeaSeaSea" }
+  ]
+}

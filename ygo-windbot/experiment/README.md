@@ -38,7 +38,7 @@ python3 ygo-windbot/experiment/train.py \
 
 ## 本地启用
 
-按 [WindBot 技能的构建说明](../../skills/ygo-windbot/SKILL.md) 在独立目录构建带本仓库覆盖文件的 WindBot Release。运行目录准备 `Decks/AI_Twins.ydk`、`Dialogs/`、`bots.json` 和 `cards.cdb`。在该目录启动，SRVPro2 指向这个实验端口。
+按 [WindBot 技能的构建说明](../../skills/ygo-windbot/SKILL.md) 在独立目录构建带本仓库覆盖文件的 WindBot Release。运行目录准备 `Decks/AI_Twins2.ydk`、`Dialogs/`、`bots.json` 和 `cards.cdb`。在该目录启动，SRVPro2 指向这个实验端口。
 
 ```sh
 TWINS_PLAN_OPENING_TABLE=0 \

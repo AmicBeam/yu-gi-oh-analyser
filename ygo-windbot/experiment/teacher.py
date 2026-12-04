@@ -38,7 +38,7 @@ def teacher(fixture, windbot, output, *, mixed=False):
                 wire = work / "training-replay.json"
                 wire.unlink(missing_ok=True)
                 (work / "opponent.json").write_text(json.dumps(case["opponent"]))
-                (work / "Decks" / "AI_Twins.ydk").write_text(
+                (work / "Decks" / "AI_Twins2.ydk").write_text(
                     "#main\n" + "\n".join(map(str, case["main"])) + "\n#extra\n"
                     + "\n".join(map(str, case["extra"])) + "\n")
                 settings = dict(env)

@@ -115,7 +115,7 @@ def main():
         "seed": args.seed, "seconds": args.seconds, "jobs": args.jobs, "attempts": args.attempts,
         "search_ms": args.search_ms, "cards_sha256": digest(args.fixture / "cards.cdb"),
         "windbot_sha256": digest(args.windbot), "scorer_sha256": digest(args.scorer),
-        "deck_sha256": digest(HERE.parent / "Decks" / "AI_Twins.ydk"),
+        "deck_sha256": digest(HERE.parent / "Decks" / "AI_Twins2.ydk"),
         "search_sha256": digest(HERE.parent / "tests" / "twins-engine-reference.cjs"),
         "pressure_sha256": digest(HERE.parent / "tests" / "twins-mixed-interference.cjs")})
     started = time()

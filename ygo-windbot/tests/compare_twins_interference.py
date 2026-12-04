@@ -128,7 +128,7 @@ def play_variant(args, work, seat, ports, case, label, pressured):
     suffix = "hit" if pressured else "clean"
     name = f"{label}-{suffix}-bot"
     (work / "opponent.json").write_text(json.dumps(case["opponent"]), encoding="utf-8")
-    (work / "Decks" / "AI_Twins.ydk").write_text(
+    (work / "Decks" / "AI_Twins2.ydk").write_text(
         "#main\n" + "\n".join(map(str, case["main"])) + "\n#extra\n"
         + "\n".join(map(str, case["extra"])) + "\n", encoding="utf-8",
     )
@@ -287,7 +287,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     overlay = Path(__file__).resolve().parent.parent
     seat = overlay / "tests" / "twins-seat.cjs"
-    main, extra = (overlay / "Decks" / "AI_Twins.ydk").read_text().split("#extra\n")
+    main, extra = (overlay / "Decks" / "AI_Twins2.ydk").read_text().split("#extra\n")
     main = list(map(int, main.split("#main\n")[1].splitlines()))
     extra = list(map(int, extra.split("!side")[0].splitlines()))
     with tempfile.TemporaryDirectory(prefix="twins-interference-") as directory:

@@ -2,12 +2,7 @@
   "windbots": [
     {
       "name": "双子",
-      "deck": "Twins"
-    },
-    {
-      "name": "双子2",
-      "deck": "Twins2",
-      "hidden": true
+      "deck": "Twins2"
     },
     {
       "name": "大贤者",

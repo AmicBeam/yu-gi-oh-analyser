@@ -1,0 +1,6 @@
+{
+  "fixture": "C:/srvpro2",
+  "gamePort": 7911,
+  "port": 2402,
+  "embeddedRuntime": "C:/bot-deploy/amazoness/runtime"
+}

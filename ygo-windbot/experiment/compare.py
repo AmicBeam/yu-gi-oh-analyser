@@ -142,7 +142,7 @@ def run_shard(args, out, ports, cases, variants, shard):
             for case in cases:
                 row = {key: case[key] for key in ("id", "hand", "ash_target", "scenario") if key in case}
                 (work / "opponent.json").write_text(json.dumps(case["opponent"]))
-                (work / "Decks" / "AI_Twins.ydk").write_text(
+                (work / "Decks" / "AI_Twins2.ydk").write_text(
                     "#main\n" + "\n".join(map(str, case["main"])) + "\n#extra\n"
                     + "\n".join(map(str, case["extra"])) + "\n")
                 for mode, settings in variants.items():

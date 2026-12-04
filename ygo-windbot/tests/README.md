@@ -29,11 +29,11 @@ python3 ygo-windbot/tests/compare_twins_planner.py \
 ```sh
 python3 ygo-windbot/tests/compare_twins_interference.py \
   --fixture /path/to/srvpro2-test --windbot /path/to/WindBot.exe \
-  --table ygo-windbot/Decks/AI_Twins.plan.jsonl --output /tmp/twins-interference
+  --output /tmp/twins-interference
 
 python3 ygo-windbot/tests/compare_twins_interference.py \
   --fixture /path/to/srvpro2-test --windbot /path/to/WindBot.exe \
-  --table ygo-windbot/Decks/AI_Twins.plan.jsonl --output /tmp/twins-interference-retest \
+  --output /tmp/twins-interference-retest \
   --reference-in /tmp/twins-interference/references.json
 ```
 
@@ -61,7 +61,6 @@ python3 ygo-windbot/tests/compare_twins_interference.py \
 ```sh
 python3 ygo-windbot/tests/compare_twins_planner.py \
   --fixture /path/to/srvpro2-test --windbot /path/to/WindBot.exe \
-  --table ygo-windbot/Decks/AI_Twins.plan.jsonl \
   --output /tmp/twins-opening-ut --opening-ut --max-gap 0.4
 ```
 
@@ -127,7 +126,7 @@ MONO_PATH=/path/to/windbot mono /tmp/TwinsPlannerRules.exe /path/to/cards.cdb
 
 ## 开局局面表
 
-WindBot 默认使用局面连招和限时搜索。设置 `TWINS_PLAN_OPENING_TABLE=1` 后，才从运行目录的 `Decks/AI_Twins.plan.jsonl` 加载开局缓存。表命中时仍逐步核对引擎返回的合法动作。对手干扰、状态不匹配或表文件缺失时继续用限时策略。
+WindBot 默认使用局面连招和限时搜索。设置 `TWINS_PLAN_OPENING_TABLE=1` 后，才从运行目录的 `Decks/AI_Twins.plan.jsonl` 加载开局缓存。使用下方的 `--table-out` 生成该表。表命中时仍逐步核对引擎返回的合法动作。对手干扰、状态不匹配或表文件缺失时继续用限时策略。
 
 表项由固定起手、随机起手和麻烦桑吃灰的实盘生成。键保留场上位置、额外区域限制、可用牌、墓地和已用效果。吃灰后的局面使用单独的键。只有在展开中充当可弃牌的手坑可以共用分类，能盖放的泡影等卡仍然单列。
 

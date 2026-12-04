@@ -501,7 +501,7 @@ def main():
     ash_target = REQUIEM if args.ash_requiem else TROUBLE if args.ash_trouble else 0
     overlay = Path(__file__).resolve().parent.parent
     seat = overlay / "tests" / "twins-seat.cjs"
-    main_deck, extra = (overlay / "Decks" / "AI_Twins.ydk").read_text().split("#extra\n")
+    main_deck, extra = (overlay / "Decks" / "AI_Twins2.ydk").read_text().split("#extra\n")
     main_deck = [int(card) for card in main_deck.split("#main\n")[1].splitlines()]
     if args.ash_trouble and args.second:
         parser.error("--ash-trouble tests the bot going first")
@@ -568,7 +568,7 @@ def main():
                     "opponent": {"main": case_opponent, "extra": []},
                 }
                 (work / "opponent.json").write_text(json.dumps(engine_input["opponent"]), encoding="utf-8")
-                (work / "Decks" / "AI_Twins.ydk").write_text(
+                (work / "Decks" / "AI_Twins2.ydk").write_text(
                     "#main\n" + "\n".join(map(str, engine_input["main"]))
                     + "\n#extra\n" + "\n".join(map(str, engine_input["extra"])) + "\n", encoding="utf-8",
                 )

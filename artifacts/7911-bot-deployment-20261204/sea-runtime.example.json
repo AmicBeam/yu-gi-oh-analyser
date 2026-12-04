@@ -1,0 +1,7 @@
+{
+  "fixture": "C:/srvpro2",
+  "gamePort": 7911,
+  "port": 2404,
+  "data": ["C:/bot-deploy/shared/ygopro"],
+  "continuation": "C:/bot-deploy/sea/bundle/ygo-windbot/sea/continuation-v1.json"
+}

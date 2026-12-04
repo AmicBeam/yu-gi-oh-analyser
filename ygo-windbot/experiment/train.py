@@ -24,7 +24,7 @@ MODEL_FILE = "twins-branch-ranker.tsv"
 
 
 def read_deck():
-    lines = (HERE.parent / "Decks" / "AI_Twins.ydk").read_text().splitlines()
+    lines = (HERE.parent / "Decks" / "AI_Twins2.ydk").read_text().splitlines()
     start, extra, end = map(lines.index, ("#main", "#extra", "!side"))
     return list(map(int, lines[start + 1:extra])), list(map(int, lines[extra + 1:end]))
 
