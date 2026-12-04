@@ -87,6 +87,18 @@ function joinSeat({password, name, version, hand}, gamePort, runtime) {
     });
 }
 
+function loadModel(file, deckPath) {
+    const model=file&&JSON.parse(fs.readFileSync(file,'utf8'));
+    const validWeights = weights => weights && !Array.isArray(weights) && Object.values(weights).every(Number.isFinite);
+    if (model && (!((model.version===1 && model.objective==='amazoness-complete-duel-v1' &&
+            [0,1].every(seat=>validWeights(model.weights?.[seat]))) ||
+        (model.version===2 && model.objective==='amazoness-complete-duel-v2' && validWeights(model.weights)))||
+        model.deckSha256!==createHash('sha256').update(fs.readFileSync(deckPath)).digest('hex')||
+        model.policySha256!==createHash('sha256').update(fs.readFileSync(require.resolve('./duel-policy.cjs'))).digest('hex')))
+        throw new Error('Incompatible Amazoness model');
+    return model;
+}
+
 async function main() {
     const {values}=parseArgs({options:{fixture:{type:'string'},data:{type:'string',multiple:true},
         deck:{type:'string'},model:{type:'string'},port:{type:'string'},'game-port':{type:'string'}}});
@@ -95,14 +107,7 @@ async function main() {
         throw new Error('Require --fixture, --data, --port, and --game-port');
     const deckPath=values.deck||path.join(__dirname,'../Decks/AI_Amazoness.ydk');
     const deck=deckFrom(deckPath);
-    const model=values.model&&JSON.parse(fs.readFileSync(values.model,'utf8'));
-    const validWeights = weights => weights && !Array.isArray(weights) && Object.values(weights).every(Number.isFinite);
-    if (model && (!((model.version===1 && model.objective==='amazoness-complete-duel-v1' &&
-            [0,1].every(seat=>validWeights(model.weights?.[seat]))) ||
-        (model.version===2 && model.objective==='amazoness-complete-duel-v2' && validWeights(model.weights)))||
-        model.deckSha256!==createHash('sha256').update(fs.readFileSync(deckPath)).digest('hex')||
-        model.policySha256!==createHash('sha256').update(fs.readFileSync(require.resolve('./duel-policy.cjs'))).digest('hex')))
-        throw new Error('Incompatible Amazoness model');
+    const model=loadModel(values.model,deckPath);
     const {cardReader}=await loadEngine(path.resolve(values.fixture),values.data.map(p=>path.resolve(p)));
     if ([...deck.main,...deck.extra].some(code=>!cardReader(code))) throw new Error('Missing deck card data');
     const runtime={deck:new Deck({...deck,side:[]}),model,cardReader,seats:new Set()};
@@ -131,4 +136,5 @@ async function main() {
         server.close();
     });
 }
-main().catch(error=>{console.error(error.stack);process.exitCode=1;});
+if (require.main===module) main().catch(error=>{console.error(error.stack);process.exitCode=1;});
+module.exports={loadModel};

@@ -24,17 +24,20 @@ async function openWindBot(exe, fixture, diagnostics, botSeat = 0, deck = 'Twins
                 data = data.subarray(length);
                 if (packet[2] === P.YGOProCtosJoinGame.identifier) {
                     sendEnvelope(new P.YGOProStocTypeChange().fromPartial({ type: botSeat }));
+                    const initialDeck = player => ({
+                        deckCount: fixture.decks[player].main.length + (fixture.field ?? []).filter(c => c.player === player && c.fromDeck).length,
+                        extraCount: fixture.decks[player].extra.length,
+                    });
                     const start = new P.YGOProMsgStart().fromPartial({
                         playerType: botSeat, duelRule: 5, startLp0: fixture.lp?.[0] ?? fixture.startLp, startLp1: fixture.lp?.[1] ?? fixture.startLp,
-                        player0: { deckCount: fixture.decks[0].main.length, extraCount: fixture.decks[0].extra.length },
-                        player1: { deckCount: fixture.decks[1].main.length, extraCount: fixture.decks[1].extra.length },
+                        player0: initialDeck(0), player1: initialDeck(1),
                     });
                     sendGame(start);
                     for (const card of fixture.field ?? []) {
                         const visible = card.player === botSeat || (card.position & 5) || card.location === 16;
                         const notice = new P.YGOProMsgMove().fromPartial({
                             code: visible ? card.code : 0,
-                            previous: { controller: card.player, location: 0, sequence: 0, position: 0 },
+                            previous: { controller: card.player, location: card.fromDeck ? 1 : 0, sequence: 0, position: 0 },
                             current: { controller: card.player, location: card.location,
                                 sequence: card.sequence, position: card.position },
                             reason: 0,
@@ -62,21 +65,26 @@ async function openWindBot(exe, fixture, diagnostics, botSeat = 0, deck = 'Twins
     };
     await new Promise((resolve, reject) => {
         server.once('error', reject);
-        server.listen(0, '127.0.0.1', resolve);
+        server.listen(fixture.serviceRoomPort ?? 0, '127.0.0.1', resolve);
     });
-    const bot = spawn('mono', [exe, 'Deck=' + deck, 'Host=127.0.0.1', 'Port=' + server.address().port,
-        'Version=4962', 'Chat=false', 'Debug=true'], { cwd: path.dirname(exe) });
+    let bot;
     const close = () => {
         wire?.destroy();
-        bot.kill();
+        bot?.kill();
         server.close();
     };
-    for (const stream of [bot.stdout, bot.stderr]) stream.on('data', chunk => diagnostics(chunk.toString()));
-    bot.once('error', reject);
-    bot.once('exit', code => reject(new Error('WindBot exited with status ' + code)));
     const startup = setTimeout(() => reject(new Error('WindBot did not join the replay room')), fixture.startupTimeoutMs ?? 5000);
     try {
-        await connected;
+        if (fixture.requestJoin) {
+            await Promise.all([connected, fixture.requestJoin()]);
+        } else {
+            bot = spawn('mono', [exe, 'Deck=' + deck, 'Host=127.0.0.1', 'Port=' + server.address().port,
+                'Version=4962', 'Chat=false', 'Debug=true', ...(fixture.replaySeed == null ? [] : ['ReplaySeed=' + fixture.replaySeed])], { cwd: path.dirname(exe) });
+            for (const stream of [bot.stdout, bot.stderr]) stream.on('data', chunk => diagnostics(chunk.toString()));
+            bot.once('error', reject);
+            bot.once('exit', code => reject(new Error('WindBot exited with status ' + code)));
+            await connected;
+        }
     } catch (error) {
         close();
         throw error;
@@ -96,7 +104,8 @@ async function openWindBot(exe, fixture, diagnostics, botSeat = 0, deck = 'Twins
             try {
                 return await new Promise((resolve, reject) => {
                     receiver = { resolve, reject };
-                    timer = setTimeout(() => reject(new Error('WindBot timed out at ' + nameOf(msg))), fixture.field ? 5000 : 3000);
+                    timer = setTimeout(() => reject(new Error('WindBot timed out at ' + nameOf(msg))),
+                        fixture.responseTimeoutMs ?? (fixture.field ? 5000 : 3000));
                 });
             } finally {
                 clearTimeout(timer);

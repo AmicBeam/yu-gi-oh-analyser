@@ -18,6 +18,11 @@
       "name": "盈彩月夜",
       "deck": "RaiseMoon",
       "hidden": true
+    },
+    {
+      "name": "塞尼特",
+      "deck": "Senet",
+      "hidden": true
     }
   ]
 }
