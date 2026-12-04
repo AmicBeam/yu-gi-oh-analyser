@@ -18,16 +18,19 @@ namespace WindBot.Game.AI.Decks
         private const int Zeus = 90448279, ExpurrelyHappiness = 51822687, FlareMetal = 44405066;
 
         private static readonly int[] DrawSummons = { Cielo, Carol, Lapi, Hiena, Cloche };
+        private ChainInfo _replacedLink;
         private bool _cityReturnToTop, _starsOnTop;
         private bool _squeezeSearchUsed, _squeezeDrawUsed, _chooseSearchMode;
 
         public RaiseMoonExecutor(GameAI ai, Duel duel) : base(ai, duel)
         {
-            // If simultaneous triggers are offered, put the draw at CL1 first.
+            // Take the grave trigger at CL1 if we can choose the order. This window cannot be deferred.
+            AddExecutor(ExecutorType.Activate, NoMoreBets, () => Card.Location == CardLocation.Grave
+                && (Effect(3) || ActivateDescription == -1) && CanDraw());
             AddExecutor(ExecutorType.Activate, Carol, () => FieldTrigger(2) && DrawAtChainOne());
             AddExecutor(ExecutorType.Activate, Lapi, () => FieldTrigger(1) && DrawAtChainOne());
             foreach (int id in DrawSummons)
-                AddExecutor(ExecutorType.Activate, id, () => Card.Location == CardLocation.Hand && (Effect(0) || ActivateDescription == -1));
+                AddExecutor(ExecutorType.Activate, id, () => Card.Location == CardLocation.Hand && (Effect(0) || ActivateDescription == -1) && AllowHandSummon(false, true));
 
             AddExecutor(ExecutorType.Activate, Hiena, () => FieldTrigger(1) && ReturnEnemy(true));
             AddExecutor(ExecutorType.Activate, Cloche, () => FieldTrigger(1) && ReturnEnemy(false));
@@ -47,21 +50,24 @@ namespace WindBot.Game.AI.Decks
 
             AddExecutor(ExecutorType.Activate, Stars, () => Card.Location != CardLocation.Grave && !_starsOnTop);
             AddExecutor(ExecutorType.Activate, City, () => Card.Location == CardLocation.Hand && !Bot.HasInSpellZone(City));
-            AddExecutor(ExecutorType.Summon, Carol);
-            AddExecutor(ExecutorType.Activate, Cielo, () => Effect(1) && Bot.GetMonstersInMainZone().Count < 5);
+            AddExecutor(ExecutorType.Summon, Carol, () => AllowHandSummon(true, false));
+            AddExecutor(ExecutorType.Activate, Cielo, () => Effect(1) && Bot.GetMonstersInMainZone().Count < 5 && AllowHandSummon(false, false)
+                && Bot.Hand.Concat(Bot.GetMonsters()).Concat(Bot.GetSpells()).Any(CanPayForCielo));
             AddExecutor(ExecutorType.Activate, Cielo, () => Effect(2) && DrawAtChainOne());
-            AddExecutor(ExecutorType.Activate, City, () => Card.Location == CardLocation.SpellZone && Card.IsFaceup() && DrawAtChainOne());
-            AddExecutor(ExecutorType.SpSummon, NoMoreBets, () => ExtraZoneFree() && !KeepAttackers());
-            AddExecutor(ExecutorType.SpSummon, Jackpot, () => Enemy.GetFieldCount() > 0 && !Bot.HasInMonstersZone(Jackpot));
-            AddExecutor(ExecutorType.Activate, Lapi, () => Effect(2) && (Enemy.GetFieldCount() > 0 || ExtraZoneFree()));
+            AddExecutor(ExecutorType.Activate, City, () => Card.Location == CardLocation.SpellZone && Card.IsFaceup() && DrawAtChainOne()
+                && (Bot.GetMonsters().Any(c => c.IsCode(NoMoreBets) && c.IsFaceup()) || Bot.Hand.Any(c => !KeepCard(c))));
+            AddExecutor(ExecutorType.SpSummon, NoMoreBets, () => ExtraZoneFree() && !KeepAttackers() && AllowExtraSummon(NoMoreBets));
+            AddExecutor(ExecutorType.SpSummon, Jackpot, () => Enemy.GetFieldCount() > 0 && !Bot.HasInMonstersZone(Jackpot) && AllowExtraSummon(Jackpot));
+            AddExecutor(ExecutorType.Activate, Lapi, () => Effect(2) && (Enemy.GetFieldCount() > 0 || ExtraZoneFree()) && AllowExtraSummon(ExtraZoneFree() ? NoMoreBets : Jackpot));
             AddExecutor(ExecutorType.Activate, Stars, () => Card.Location == CardLocation.Grave && DrawAtChainOne());
             AddExecutor(ExecutorType.Activate, Hiena, () => Effect(2) && DrawAtChainOne());
             AddExecutor(ExecutorType.Activate, Cloche, () => Effect(2) && DrawAtChainOne());
             AddExecutor(ExecutorType.Activate, Brilliance, () => Card.Location == CardLocation.Grave
-                ? DrawAtChainOne() : ExtraZoneFree() || !Bot.HasInMonstersZone(Jackpot));
+                ? DrawAtChainOne() : (ExtraZoneFree() || !Bot.HasInMonstersZone(Jackpot)) && AllowExtraSummon(ExtraZoneFree() ? NoMoreBets : Jackpot, true));
             AddExecutor(ExecutorType.Activate, Squeeze, UseSqueeze);
-            AddExecutor(ExecutorType.SpSummon, Jackpot, () => !Bot.HasInMonstersZone(Jackpot) && !KeepAttackers());
+            AddExecutor(ExecutorType.SpSummon, Jackpot, () => !Bot.HasInMonstersZone(Jackpot) && !KeepAttackers() && AllowExtraSummon(Jackpot));
             AddExecutor(ExecutorType.SpSummon, Zeus, SummonZeus);
+            AddExecutor(ExecutorType.SpellSet, Brilliance, () => PreferTrap() && !Bot.HasInSpellZone(Brilliance));
             AddExecutor(ExecutorType.SpellSet, DefaultSpellSet);
             AddExecutor(ExecutorType.Repos, DefaultMonsterRepos);
         }
@@ -73,8 +79,9 @@ namespace WindBot.Game.AI.Decks
         // Generic trigger prompts (221 on the wire) arrive as -1 in WindBot.
         private bool FieldTrigger(int index) => Card.Location == CardLocation.MonsterZone && (Effect(index) || ActivateDescription == -1);
 
-        private bool DrawAtChainOne() => Duel.CurrentChain.Count == 0 && Bot.Deck.Count > 0
-            && DefaultCheckWhetherBotCanDraw() && !Card.IsDisabled();
+        private bool CanDraw() => Bot.Deck.Count > 0 && DefaultCheckWhetherBotCanDraw() && !Card.IsDisabled();
+
+        private bool DrawAtChainOne() => Duel.CurrentChain.Count == 0 && CanDraw();
 
         private bool ExtraZoneFree() => Bot.GetMonstersInExtraZone().Count == 0 &&
             (Enemy.MonsterZone[5] == null || Enemy.MonsterZone[6] == null);
@@ -82,19 +89,85 @@ namespace WindBot.Game.AI.Decks
         private bool KeepAttackers() => Duel.Player == 0 && Duel.Phase == DuelPhase.Main1 && Duel.Turn > 1
             && Enemy.GetMonsterCount() == 0 && Bot.GetMonsters().Where(c => c.IsAttack()).Sum(c => c.Attack) >= Enemy.LifePoints;
 
+        private bool HasBoss() => Bot.GetMonstersInExtraZone().Any(c => c.IsCode(NoMoreBets) && c.IsFaceup());
+
+        // Each resolved copy pays separately. Purulia also covers a normal summon from hand.
+        private int OpponentDraws(int sourceCharm, bool normal = false) => DefaultCheckWhetherEnemyCanDraw()
+            ? enemyResolvedEffectIdList.Count(id => id == sourceCharm || !normal && id == _CardId.MaxxC) : 0;
+
+        private bool PreferTrap() => HasBoss() || OpponentDraws(_CardId.MulcharmyPurulia) > 0
+            || OpponentDraws(_CardId.MulcharmyFuwalos) > 0;
+
+        private bool KeepCard(ClientCard c) => c.IsCode(NoMoreBets) && c.Location == CardLocation.MonsterZone
+            || c.IsCode(Brilliance) && PreferTrap() && !Bot.HasInSpellZone(Brilliance)
+                && Bot.Hand.Count(h => h.IsCode(Brilliance)) == 1;
+
+        private bool CanPayForCielo(ClientCard c) => c != Card && (c.Location == CardLocation.Hand || c.IsFaceup())
+            && !KeepCard(c) && !(c.Location == CardLocation.MonsterZone && DrawSummons.Contains(c.Id)
+                && c.Level == 7 && OpponentDraws(_CardId.MulcharmyPurulia) > 0);
+
+        private bool AllowHandSummon(bool normal, bool drawn)
+        {
+            int draws = OpponentDraws(_CardId.MulcharmyPurulia, normal);
+            if (draws == 0) return true;
+            // One draw buys an immediate bounce or the final material for an untaxed boss.
+            if (draws > 1) return false;
+            if (drawn && ((Card.IsCode(Hiena) && BounceTarget(true) != null)
+                || (Card.IsCode(Cloche) && BounceTarget(false) != null))) return true;
+            if (Bot.HasInHandOrInSpellZone(Brilliance) || !ExtraZoneFree() || !Bot.HasInExtra(NoMoreBets)
+                || OpponentDraws(_CardId.MulcharmyFuwalos) != 0) return false;
+            int materials = Bot.GetMonstersInMainZone().Count(c => c.IsFaceup() && c.Level == 7 && DrawSummons.Contains(c.Id));
+            if (materials == 1) return true;
+            // Under Purulia the Xyz summon is free. A drawn extender plus Cielo and its
+            // cost can complete the pair, even when we started with an empty field.
+            return materials == 0 && Duel.Player == 0 && drawn && Card.IsCode(Lapi, Carol)
+                && Bot.HasInHand(Cielo) && Bot.Hand.Any(c => c != Card && !c.IsCode(Cielo) && !KeepCard(c));
+        }
+
+        private bool AllowExtraSummon(int id, bool byTrap = false)
+        {
+            int draws = OpponentDraws(_CardId.MulcharmyFuwalos);
+            if (draws == 0) return true;
+            if (draws > 1) return false;
+            if (id == NoMoreBets)
+                return Duel.Player == 1 || !Bot.HasInHandOrInSpellZone(Brilliance);
+            return !byTrap && id == Jackpot && Enemy.GetFieldCount() > 0;
+        }
+
+        private ClientCard BounceTarget(bool monster)
+        {
+            var target = monster ? Util.GetBestEnemyMonster(false, true) : Util.GetBestEnemySpell();
+            return target != null && !target.IsShouldNotBeMonsterTarget() ? target : null;
+        }
+
         private bool ReturnEnemy(bool monster)
         {
             if (Card.IsDisabled()) return false;
-            var target = monster ? Util.GetBestEnemyMonster(false, true) : Util.GetBestEnemySpell();
-            if (target == null || target.IsShouldNotBeMonsterTarget()) return false;
+            var target = BounceTarget(monster);
+            if (target == null) return false;
             AI.SelectCard(target);
             return true;
         }
 
         private bool BossEffect()
         {
-            if (Effect(1)) return !Card.IsDisabled(); // Replace the opponent's search or draw on resolution.
-            return (Effect(2) || Effect(3) || Card.Location == CardLocation.Grave && ActivateDescription == -1) && DrawAtChainOne();
+            if (Effect(1) && !Card.IsDisabled())
+            {
+                _replacedLink = Duel.GetCurrentSolvingChainInfo();
+                return true;
+            }
+            return Effect(2) && DrawAtChainOne();
+        }
+
+        public override void OnChainSolved(int chainIndex)
+        {
+            // A rewritten Maxx C or Mulcharmy draws once and never registers its lingering effect.
+            if (_replacedLink != null && _replacedLink == Duel.GetCurrentSolvingChainInfo())
+            {
+                _replacedLink = null;
+                return;
+            }
+            base.OnChainSolved(chainIndex);
         }
 
         private bool UseFallenAndVirtuous()
@@ -115,7 +188,7 @@ namespace WindBot.Game.AI.Decks
             if (!Bot.HasInMonstersZoneOrInGraveyard(Ecclesia)) return false;
             var revive = Bot.Graveyard.Concat(Enemy.Graveyard).Where(c => c.IsMonster() && c.IsCanRevive())
                 .OrderByDescending(c => c.IsCode(Lapi, Carol)).ThenByDescending(c => c.Attack).FirstOrDefault();
-            if (revive == null) return false;
+            if (revive == null || OpponentDraws(_CardId.MulcharmyNyalus) > 0) return false;
             AI.SelectOption(1);
             AI.SelectCard(revive);
             return true;
@@ -136,7 +209,7 @@ namespace WindBot.Game.AI.Decks
             if (Duel.Phase != DuelPhase.Main2 || !Bot.GetMonstersInExtraZone().Any(c => c.IsCode(NoMoreBets)))
                 return false;
             var material = Bot.GetMonsters().FirstOrDefault(c => c.IsCode(Jackpot) && c.IsFaceup() && c.Overlays.Count == 1);
-            if (material == null) return false;
+            if (material == null || OpponentDraws(_CardId.MulcharmyFuwalos) > 0 && Enemy.GetMonsterCount() == 0) return false;
             AI.SelectMaterials(material, HintMsg.XyzMaterial);
             return true;
         }
@@ -213,6 +286,7 @@ namespace WindBot.Game.AI.Decks
                 return _chooseSearchMode ? search : draw;
             }
             if (options.Contains(Util.GetStringId(City, 1)) && options.Contains(Util.GetStringId(City, 2))
+                && !(_starsOnTop && PreferTrap()) && OpponentDraws(_CardId.MulcharmyPurulia) == 0
                 && Bot.GetMonstersInMainZone().Count < 5 && Bot.Hand.Any(c => c.IsCode(Lapi, Carol)))
                 return options.IndexOf(Util.GetStringId(City, 1));
             foreach (int option in new[] { Util.GetStringId(Stars, 4), Util.GetStringId(City, 2),
@@ -239,6 +313,8 @@ namespace WindBot.Game.AI.Decks
             {
                 // This selection happens at resolution, after the opponent can negate Stars.
                 _starsOnTop = true;
+                var trap = cards.FirstOrDefault(c => c.IsCode(Brilliance));
+                if (trap != null && PreferTrap() && !Bot.HasInHandOrInSpellZone(Brilliance)) return new[] { trap };
                 return cards.OrderByDescending(DrawPriority).Take(1).ToList();
             }
             if (hint == HintMsg.ToDeck && cards.All(c => c.Controller == 0))
@@ -248,16 +324,25 @@ namespace WindBot.Game.AI.Decks
                     // Drawing either extender puts it on the field and draws the reserved card at CL1.
                     var extender = Bot.GetMonstersInMainZone().Count < 5
                         ? cards.FirstOrDefault(c => c.IsCode(Lapi, Carol)) : null;
-                    if (_starsOnTop && extender != null)
+                    if (_starsOnTop && extender != null && !PreferTrap())
                     {
                         _cityReturnToTop = true;
                         return new[] { extender };
                     }
                     var card = cards.OrderByDescending(DrawPriority).First();
-                    _cityReturnToTop = !_starsOnTop && DrawSummons.Contains(card.Id);
+                    _cityReturnToTop = !_starsOnTop && DrawSummons.Contains(card.Id) && OpponentDraws(_CardId.MulcharmyPurulia) == 0;
                     return new[] { _cityReturnToTop ? card : LeastValuableHand(cards) };
                 }
                 var hand = cards.Where(c => c.Location == CardLocation.Hand).ToList();
+                if (Duel.GetCurrentSolvingChainInfo()?.IsActivateCode(Cielo) == true || Card != null && Card.IsCode(Cielo))
+                {
+                    var expendable = cards.Where(CanPayForCielo).ToList();
+                    if (expendable.Count > 0)
+                    {
+                        var handCost = expendable.Where(c => c.Location == CardLocation.Hand).ToList();
+                        return new[] { LeastValuableHand(handCost.Count > 0 ? handCost : expendable) };
+                    }
+                }
                 if (hand.Count > 0) return new[] { LeastValuableHand(hand) };
             }
             if (hint == HintMsg.ToDeck && cards.All(c => c.Controller == 1))
@@ -274,7 +359,7 @@ namespace WindBot.Game.AI.Decks
         }
 
         private ClientCard LeastValuableHand(IEnumerable<ClientCard> cards) =>
-            cards.OrderByDescending(c => Bot.Hand.Count(h => h.IsCode(c.Id)) > 1)
+            cards.OrderBy(c => KeepCard(c)).ThenByDescending(c => Bot.Hand.Count(h => h.IsCode(c.Id)) > 1)
                 .ThenByDescending(c => c.IsCode(City, Brilliance)).ThenBy(c => DrawPriority(c)).First();
 
         public override int OnSelectPlace(int cardId, int player, CardLocation location, int available)

@@ -11,7 +11,9 @@ const { openWindBot } = require('./replay-windbot-seat.cjs');
 
 const cielo = 75934716, carol = 11333460, lapi = 47828069, blade = 74212164;
 const stars = 46983930, city = 72978038, boss = 73090586, winnings = 9484285;
-const brilliance = 9362643;
+const brilliance = 9362643, maxxC = 23434538, fuwalos = 42141493, meowls = 87126721;
+const gigant = 67745632, shiningFlareWingman = 25366484;
+const redEyes = 17242022, timeWizardSpell = 40235813;
 const fallen = 30271097, albion = 87746184, purulia = 84192580;
 const nibiru = 27204311, soulCharge = 54447022, manju = 95492061, magicianOfBlackChaos = 44001993;
 const upstart = 70368879, elf = 15025844, veiler = 97268402, ash = 14558127, squeeze = 47605577;
@@ -32,11 +34,14 @@ function fixedDeck(deck, hand, top, field) {
 async function play(core, windbot, deck, test) {
     const bot = test.bot || 0, field = test.field || [];
     const own = fixedDeck(deck, test.hand, test.top || [], field.filter(c => c.player === bot).map(c => c.code));
+    const handTraps = [].concat(test.pressure || []);
     const opponentOpener = test.normalSummon || test.spell || (test.ashCarol ? ash : upstart);
-    const other = { main: [opponentOpener, test.normalSummon === manju ? magicianOfBlackChaos : elf, ...Array(38).fill(elf)], extra: [], startHand: 1 };
+    const opponentHand = test.opponentHand || (handTraps.length ? handTraps : [opponentOpener]);
+    const other = { main: [...opponentHand, test.normalSummon === manju ? magicianOfBlackChaos : elf,
+        ...Array(39 - opponentHand.length).fill(elf)], extra: test.opponentExtra || [], startHand: opponentHand.length };
     const decks = bot === 0 ? [own, other] : [other, own];
     const duel = openDuel(core, { ...decks[0], opponent: decks[1], field, draw_seed: 7 });
-    const events = { chains: [], summons: [], returns: [], draws: [], declined: [], disabled: [], grave: [], sets: [] };
+    const events = { chains: [], summons: [], returns: [], draws: [], declined: [], disabled: [], grave: [], sets: [], enemyDraws: [], enemyChains: [], gravePrompts: [] };
     const diagnostics = [];
     let seat, turn = 0, links = 0;
     const chain = new Map();
@@ -57,11 +62,13 @@ async function play(core, windbot, deck, test) {
                     links = msg.chainCount;
                     chain.set(links, msg.code);
                     if (msg.controller === bot) events.chains.push([msg.code, msg.desc, links]);
+                    else events.enemyChains.push(msg.code);
                 }
                 if (name === 'ChainDisabled' || name === 'ChainNegated') events.disabled.push(chain.get(msg.chainCount));
                 if (name === 'ChainEnd') { links = 0; chain.clear(); }
                 if (name === 'Draw' && turn && msg.player === bot)
                     events.draws.push(...msg.cards.map(id => id & 0x7fffffff));
+                if (name === 'Draw' && turn && msg.player !== bot) events.enemyDraws.push(turn);
                 if (name === 'Move' && msg.current.location === 4 && msg.current.controller === bot)
                     events.summons.push([msg.code, msg.current.sequence, msg.current.position]);
                 if (name === 'Move' && msg.previous.controller !== bot && msg.previous.location === 4 && msg.current.location === 1)
@@ -80,18 +87,38 @@ async function play(core, windbot, deck, test) {
                         seat.onMessage(new P.YGOProMsgUpdateData().fromPartial({ player, location, cards }));
                     }
                     response = await seat.choose(msg);
+                    if (name === 'SelectEffectYn' && msg.code === boss && msg.location === 16)
+                        events.gravePrompts.push([links, response.readInt32LE()]);
                     if (links && name === 'SelectChain' && response.readInt32LE() === -1)
                         events.declined.push(...msg.chains.map(c => c.code));
                 } else if (name === 'SelectIdleCmd') {
                     const spell = turn >= (test.spellTurn || 1) && msg.activatableCards.find(c => c.code === (test.spell || upstart));
                     const summon = msg.summonableCards.find(c => c.code === test.normalSummon);
-                    if (summon) response = msg.prepareResponse(P.IdleCmdType.SUMMON, summon);
-                    else response = spell ? msg.prepareResponse(P.IdleCmdType.ACTIVATE, spell) : msg.prepareResponse(P.IdleCmdType.TO_EP);
+                    const dragon = msg.spSummonableCards.find(c => c.code === redEyes);
+                    if (dragon) response = msg.prepareResponse(P.IdleCmdType.SPSUMMON, dragon);
+                    else if (summon) response = msg.prepareResponse(P.IdleCmdType.SUMMON, summon);
+                    else if (spell) response = msg.prepareResponse(P.IdleCmdType.ACTIVATE, spell);
+                    else response = msg.prepareResponse(test.attack && msg.canBp ? P.IdleCmdType.TO_BP : P.IdleCmdType.TO_EP);
+                } else if (name === 'SelectBattleCmd') {
+                    const attacker = msg.attackableCards.find(c => c.code === test.attack);
+                    response = attacker ? msg.prepareResponse(P.BattleCmdType.ATTACK, attacker) : msg.prepareResponse(P.BattleCmdType.TO_EP);
                 } else if (name === 'SelectChain') {
                     const interrupt = test.ashCarol && chain.get(links) === carol && msg.chains.find(c => c.code === ash);
-                    response = msg.prepareResponse(interrupt || msg.chains.find(c => c.code === manju || c.forced));
+                    const handTrap = msg.chains.find(c => handTraps.includes(c.code));
+                    response = msg.prepareResponse(handTrap || interrupt || msg.chains.find(c => c.code === manju || c.forced));
+                } else if (name === 'SelectEffectYn' && msg.code === redEyes) {
+                    response = msg.prepareResponse(test.useRedEyesTrigger);
+                } else if (test.spell === timeWizardSpell && name === 'SelectOption') {
+                    const destructionMode = timeWizardSpell * 16 + 2;
+                    response = msg.prepareResponse(msg.options.includes(destructionMode) ? destructionMode : msg.options[0]);
+                } else if (test.spell === timeWizardSpell && name === 'SelectUnselectCard') {
+                    response = msg.prepareResponse(msg.selectableCards.find(c => c.code === boss));
+                } else if (test.spell === timeWizardSpell && name === 'SelectCard') {
+                    response = msg.prepareResponse([msg.cards.find(c => c.code === elf)]);
                 } else if (name === 'SelectEffectYn' && msg.code === manju) {
                     response = msg.prepareResponse(true);
+                } else if (test.attack && name === 'SelectCard' && msg.cards.some(c => c.code === boss)) {
+                    response = msg.prepareResponse([msg.cards.find(c => c.code === boss)]);
                 } else if (test.spell === soulCharge && name === 'SelectCard') {
                     response = msg.prepareResponse(msg.cards.slice(0, msg.max));
                 } else if (name === 'SelectPosition') {
@@ -113,7 +140,117 @@ async function play(core, windbot, deck, test) {
     }
 }
 
+function redEyesTribute(useRedEyesTrigger) {
+    return {
+        name: useRedEyesTrigger ? '超越黑龙拉怪占C1，大姐墓地连C2抽到希耶娜' : '超越黑龙放弃拉怪，大姐在C1抽到希耶娜并自跳',
+        bot: 1, hand: [], top: [blade], spell: timeWizardSpell, opponentHand: [timeWizardSpell, elf],
+        opponentExtra: [redEyes], field: [fieldCard(boss, 1, 5), fieldCard(blade, 1), fieldCard(elf, 0)],
+        useRedEyesTrigger,
+        check(e) {
+            assert(e.grave.includes(boss));
+            assert.equal(e.enemyChains.includes(redEyes), useRedEyesTrigger);
+            const link = useRedEyesTrigger ? 2 : 1;
+            assert(e.chains.some(([id, desc, n]) => id === boss && desc === boss * 16 + 3 && n === link));
+            assert.deepEqual(e.draws, [blade]);
+            assert.equal(e.summons.some(([id]) => id === blade), !useRedEyesTrigger);
+        },
+    };
+}
+
 const cases = [
+    redEyesTribute(false),
+    redEyesTribute(true),
+    { name: '超越龙战破额外区一掷乾坤后，墓地效果在新连锁抽一张', hand: [veiler], top: [veiler],
+        field: [fieldCard(boss, 0, 5), fieldCard(gigant, 1)], attack: gigant, endTurn: 3,
+        check(e) {
+            assert(e.grave.includes(boss));
+            assert.deepEqual(e.gravePrompts, [[0, 1]]);
+            assert(e.chains.some(([id, desc, n]) => id === boss && desc === boss * 16 + 3 && n === 1));
+            assert.deepEqual(e.draws, [veiler]);
+        } },
+    { name: '同一战破时点对方必发效果占C1，大姐墓地连C2抽一张', hand: [veiler], top: [veiler],
+        field: [fieldCard(boss, 0, 5), fieldCard(shiningFlareWingman, 1)], attack: shiningFlareWingman, endTurn: 3,
+        check(e) {
+            assert(e.enemyChains.includes(shiningFlareWingman) && e.grave.includes(boss));
+            assert(e.chains.some(([id, desc, n]) => id === boss && desc === boss * 16 + 3 && n === 2));
+            assert.deepEqual(e.draws, [veiler]);
+        } },
+    { name: '已有额外区一掷乾坤时群星优先堆辉煌并实际盖下', hand: [stars, city, lapi],
+        field: [fieldCard(boss, 0, 5)], check(e) {
+            assert.equal(e.draws[0], brilliance);
+            assert(e.sets.includes(brilliance));
+        } },
+    { name: '已有大姐和一张辉煌时群星找怪并保留手里的陷阱', hand: [stars, brilliance, cielo],
+        field: [fieldCard(boss, 0, 5)], check(e) {
+            assert.notEqual(e.draws[0], brilliance);
+            assert(e.sets.includes(brilliance));
+        } },
+    { name: '增殖的G通过后通召卡萝尔抽牌，留下辉煌，对方零抽', hand: [carol, brilliance], top: [lapi],
+        pressure: maxxC, check(e) {
+            assert(e.enemyChains.includes(maxxC) && !e.disabled.includes(maxxC));
+            assert(e.summons.some(([id]) => id === carol));
+            assert(e.draws.includes(lapi) && !e.summons.some(([id]) => id === lapi));
+            assert(e.sets.includes(brilliance));
+            assert.deepEqual(e.enemyDraws, []);
+        } },
+    { name: 'G与山雀同时生效时不为一掷乾坤送两抽，留菈碧下回合叠', hand: [veiler],
+        field: [fieldCard(lapi, 0), fieldCard(carol, 0, 1)], pressure: [maxxC, fuwalos], endTurn: 3,
+        check(e, board) {
+            assert(e.enemyChains.includes(maxxC) && e.enemyChains.includes(fuwalos));
+            assert(!e.enemyDraws.includes(1));
+            assert(e.chains.some(([id, desc]) => id === lapi && desc === lapi * 16 + 2));
+            checkBossFirst(e, board);
+        } },
+    { name: '吃G后群星可借斯奎兹的C1抽到辉煌，盖下等对手回合', hand: [stars, squeeze], pressure: maxxC,
+        check(e) {
+            assert(e.enemyChains.includes(maxxC));
+            assert(e.draws[0] === brilliance && e.sets.includes(brilliance));
+            assert(e.chains.some(([id, , n]) => id === squeeze && n === 1));
+        } },
+    { name: '水母生效后停手保留手牌卡萝尔和伏下的辉煌', hand: [carol, brilliance],
+        pressure: purulia, check(e) {
+            assert(e.enemyChains.includes(purulia) && !e.disabled.includes(purulia));
+            assert(!e.summons.some(([id]) => id === carol));
+            assert(e.sets.includes(brilliance));
+            assert.deepEqual(e.enemyDraws, []);
+        } },
+    { name: '水母下没有辉煌，抽到菈碧且手中西艾萝有代价，用两抽换大姐', hand: [city, cielo, veiler, nibiru],
+        top: [lapi, veiler], pressure: purulia, check(e, board) {
+            assert(e.enemyChains.includes(purulia));
+            assert.deepEqual(e.enemyDraws, [1, 1]);
+            checkBossFirst(e, board);
+        } },
+    { name: '水母下的西艾萝不把唯一七星素材当成自己的特召代价', hand: [cielo],
+        field: [fieldCard(blade, 0)], pressure: purulia, check(e, board) {
+            assert(e.enemyChains.includes(purulia));
+            assert(board.includes(blade) && !e.summons.some(([id]) => id === cielo));
+            assert.deepEqual(e.enemyDraws, []);
+        } },
+    { name: '山雀只管卡组和额外，手牌展开后有辉煌就停在超量前', hand: [carol, brilliance],
+        top: [lapi, veiler], pressure: fuwalos, check(e) {
+            assert(e.enemyChains.includes(fuwalos) && e.summons.some(([id]) => id === lapi));
+            assert(!e.summons.some(([id]) => id === boss || id === winnings));
+            assert(e.sets.includes(brilliance));
+            assert.deepEqual(e.enemyDraws, []);
+        } },
+    { name: '豹猫生效时手牌和额外照常展开，做出大姐不给抽', hand: [carol], top: [lapi, veiler],
+        pressure: meowls, check(e, board) {
+            assert(e.enemyChains.includes(meowls));
+            checkBossFirst(e, board);
+            assert.deepEqual(e.enemyDraws, []);
+        } },
+    { name: '增殖的G吃灰后仍按正常路线做出一掷乾坤', hand: [carol, ash], top: [lapi, veiler],
+        pressure: maxxC, check(e, board) {
+            assert(e.disabled.includes(maxxC));
+            checkBossFirst(e, board);
+            assert.deepEqual(e.enemyDraws, []);
+        } },
+    { name: '已有大姐改写增殖的G后能继续手牌特召，对手只抽一次', hand: [carol],
+        field: [fieldCard(boss, 0, 5)], top: [lapi, veiler], pressure: maxxC, check(e) {
+            assert(e.enemyChains.includes(maxxC));
+            assert(e.summons.some(([id]) => id === lapi));
+            assert.deepEqual(e.enemyDraws, [1]);
+        } },
     { name: '手中有希耶娜可接群星时，斯奎兹先在空连锁抽牌', hand: [stars, blade, squeeze], top: [carol],
         check(e) {
             assert.equal(e.chains[0][0], squeeze);
