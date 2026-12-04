@@ -108,12 +108,14 @@ function openDuel(core, input, coach) {
     for (const script of ['./script/patches/entry.lua', './script/special.lua', './script/init.lua'])
         duel.preloadScript(script);
     [input, input.opponent].forEach((deck, player) => {
-        duel.setPlayerInfo({ player, lp: 8000, startHand: 5, drawCount: 1 });
+        duel.setPlayerInfo({ player, lp: input.lp?.[player] ?? 8000, startHand: deck.startHand ?? 5, drawCount: 1 });
         for (const [cards, location] of [[deck.main, 1], [deck.extra, 64]]) {
             for (const code of [...cards].reverse())
                 duel.newCard({ code, owner: player, player, location, sequence: 0, position: 8 });
         }
     });
+    for (const card of input.field ?? [])
+        duel.newCard({ owner: card.player, ...card });
     duel.startDuel(coach?.options ?? ((5 << 16) | coreApi.OcgcoreDuelOptionFlag.PseudoShuffle));
     return duel;
 }

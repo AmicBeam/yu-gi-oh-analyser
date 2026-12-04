@@ -6,7 +6,7 @@ const path = require('node:path');
 const P = require('ygopro-msg-encode');
 const { nameOf } = require('./engine-search-protocol.cjs');
 
-async function openWindBot(exe, fixture, diagnostics, botSeat = 0) {
+async function openWindBot(exe, fixture, diagnostics, botSeat = 0, deck = 'Twins2') {
     let data = Buffer.alloc(0), queued = [], failure, receiver;
     const sendEnvelope = packet => wire.write(packet.toFullPayload());
     const sendGame = msg => sendEnvelope(new P.YGOProStocGameMsg().fromPartial({ msg }));
@@ -64,7 +64,7 @@ async function openWindBot(exe, fixture, diagnostics, botSeat = 0) {
         server.once('error', reject);
         server.listen(0, '127.0.0.1', resolve);
     });
-    const bot = spawn('mono', [exe, 'Deck=Twins2', 'Host=127.0.0.1', 'Port=' + server.address().port,
+    const bot = spawn('mono', [exe, 'Deck=' + deck, 'Host=127.0.0.1', 'Port=' + server.address().port,
         'Version=4962', 'Chat=false', 'Debug=true'], { cwd: path.dirname(exe) });
     const close = () => {
         wire?.destroy();
@@ -74,7 +74,7 @@ async function openWindBot(exe, fixture, diagnostics, botSeat = 0) {
     for (const stream of [bot.stdout, bot.stderr]) stream.on('data', chunk => diagnostics(chunk.toString()));
     bot.once('error', reject);
     bot.once('exit', code => reject(new Error('WindBot exited with status ' + code)));
-    const startup = setTimeout(() => reject(new Error('WindBot did not join the replay room')), 5000);
+    const startup = setTimeout(() => reject(new Error('WindBot did not join the replay room')), fixture.startupTimeoutMs ?? 5000);
     try {
         await connected;
     } catch (error) {

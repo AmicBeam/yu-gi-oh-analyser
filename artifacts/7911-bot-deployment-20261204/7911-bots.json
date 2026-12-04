@@ -2,6 +2,7 @@
   "windbots": [
     { "name": "双子", "deck": "Twins2" },
     { "name": "亚马逊", "deck": "Amazoness" },
-    { "name": "海海海", "deck": "SeaSeaSea" }
+    { "name": "海海海", "deck": "SeaSeaSea" },
+    { "name": "盈彩月夜", "deck": "RaiseMoon", "hidden": true }
   ]
 }

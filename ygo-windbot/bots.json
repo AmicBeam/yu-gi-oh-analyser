@@ -13,6 +13,11 @@
       "name": "亚马逊",
       "deck": "Amazoness",
       "hidden": true
+    },
+    {
+      "name": "盈彩月夜",
+      "deck": "RaiseMoon",
+      "hidden": true
     }
   ]
 }

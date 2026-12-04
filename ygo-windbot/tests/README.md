@@ -202,3 +202,13 @@ NODE_PATH=/path/to/fixture/node_modules node ygo-windbot/experiment/train-unifie
 将 `--deck` 换成 `Amazoness` 或 `Twins2` 即可对拍另外两套。双子另外传入 `--windbot`、`--scorer` 和 `--cards`。每套权重的最小样本量为 36 对训练、18 对留出，分别来自至少 12 手和 8 手。晋级要求留出的同主分排序有净改善，六类实盘比较赢多输少，已有斩杀没有丢失，并完整结算。重试支持用 `--training-source` 复用旧训练分片，再换新种子生成与已有起手隔离的留出，并用 `--scale` 缩小更新幅度。仅晋级的结果可交给 `experiment/promote-unified-turn.cjs RUN LOCAL_MODELS` 写入本地运行目录和打包校准文件。录像见证仍作为单点诊断工具，权重晋级使用通用场景。
 
 双子2专项续训可加 `--opening-focus --terminal-ties`。前者只提高训练集中两小双子吃泡影、初诣搭少补点起手的覆盖。留出仍按六类通用场景生成。后者仅拟合终场同分排序，沿用原权重筛选搜索分支、排序战斗动作。统一文件内的 `tieFrontier` 只在双子2的主分和规则子评分同时相同后参与比较。
+
+## 盈彩月夜
+
+解压发布包，设定 `NODE_PATH` 为 SRVPro2 的 `node_modules`，将 Mono 加入 `PATH`，在仓库根目录运行：
+
+~~~sh
+node ygo-windbot/tests/raise-moon.cjs "$FIXTURE" "$PACKAGE/windbot/WindBot.exe" "$RESOURCES/ygopro"
+~~~
+
+用例覆盖本家主动抽牌 C1、群星与未眠之城安排牌顶、额外怪兽区的一掷乾坤、后续千金大奖、手坑与战斗决策。重新构建发布版时，使用 WindBot 基线 `6abb46a36a1da10fa37521ff2bb37c63aa90fcb9`、仓库的 `loopback.patch` 和 `RaiseMoonExecutor.cs`，以 .NET Framework 4.8 引用程序集编译，启用 `SQLITE_STANDARD` 和 `TRACE`。Windows 原生 SQLite、合并卡库及默认对话文件随包提供。

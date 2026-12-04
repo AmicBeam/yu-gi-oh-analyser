@@ -86,6 +86,10 @@ ygo-db-cli get-cards-by-ydk -i deck.ydk -o deck_raw.csv
 
 本地开局、手坑对拍和评分验收见 [WindBot 回归文档](ygo-windbot/tests/README.md)。Windows 运行包和共用卡库见 [7911 人机部署包](artifacts/7911-bot-deployment-20261204/README.md)。
 
+## 盈彩月夜人机
+
+房主用 `/ai 盈彩月夜` 点名。第四轮[规则](ygo-windbot/Game/AI/Decks/RaiseMoonExecutor.cs)按 C1 发动本家主动抽牌，优先做出一掷乾坤。使用[40 主卡、15 额外、0 副卡的牌表](ygo-windbot/Decks/AI_RaiseMoon.ydk)，Windows 运行包与接入方法见[7911 发布说明](artifacts/7911-bot-deployment-20261204/README.md)。
+
 ## 环境要求
 
 - **AI Skills**: Gemini CLI、Claude Code 或兼容的 AI 助手环境。
