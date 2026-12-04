@@ -88,7 +88,7 @@ ygo-db-cli get-cards-by-ydk -i deck.ydk -o deck_raw.csv
 
 ## 盈彩月夜人机
 
-房主用 `/ai 盈彩月夜` 点名。第四轮[规则](ygo-windbot/Game/AI/Decks/RaiseMoonExecutor.cs)按 C1 发动本家主动抽牌，优先做出一掷乾坤。使用[40 主卡、15 额外、0 副卡的牌表](ygo-windbot/Decks/AI_RaiseMoon.ydk)，Windows 运行包与接入方法见[7911 发布说明](artifacts/7911-bot-deployment-20261204/README.md)。
+房主用 `/ai 盈彩月夜` 点名。第五轮[规则](ygo-windbot/Game/AI/Decks/RaiseMoonExecutor.cs)优先做出「一掷乾坤」，再调度「辉煌」。一掷乾坤送墓抽牌优先 C1，C1 被占用时仍会连锁发动。使用[40 主卡、15 额外、0 副卡的牌表](ygo-windbot/Decks/AI_RaiseMoon.ydk)，Windows 运行包与接入方法见[7911 发布说明](artifacts/7911-bot-deployment-20261204/README.md)。
 
 ## 环境要求
 

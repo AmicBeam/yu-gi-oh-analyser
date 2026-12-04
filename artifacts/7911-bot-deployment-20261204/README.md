@@ -7,8 +7,8 @@
 | [双子](twins-7911-20261204.zip) | 双子2的 WindBot、牌表、卡库、权重和 SRVPro2 preload。点名 `/ai 双子`，牌组键为 `Twins2`。 |
 | [亚马逊](amazoness-7911-20261204.zip) | 正式卡号版牌表、AmazonessSeat、WindBot、QuickJS 权重、卡库、DLL 和路由 hook。 |
 | [海海海](sea-7911-20261204.zip) | 正式卡号版牌表、Node 执行器、连续展开权重、模型和路由 hook。 |
-| [盈彩月夜](raise-moon-7911-20261205.zip) | 12 月 5 日发布的第四轮规则、40/15 牌表、WindBot 和点名插件。房主使用 `/ai 盈彩月夜`。 |
-| [盈彩月夜·第五轮候选](raise-moon-7911-20261205-r5.zip) | 已有一掷乾坤时优先准备辉煌。大姐送墓抽牌优先 C1，C1 已占用时照常连锁抽牌。对手的增殖的G、水母、山雀、豹猫结算后按召唤来源和现有素材决定是否继续。 |
+| [盈彩月夜·第四轮](raise-moon-7911-20261205.zip) | 12 月 5 日发布的第四轮规则、40/15 牌表、WindBot 和点名插件。房主使用 `/ai 盈彩月夜`。 |
+| [盈彩月夜·第五轮](raise-moon-7911-20261205-r5.zip) | 已有一掷乾坤时优先准备辉煌。大姐送墓抽牌优先 C1，C1 已占用时照常连锁抽牌。对手的增殖的G、水母、山雀、豹猫结算后按召唤来源和现有素材决定是否继续。 |
 | [共用 YGOPro 资源](ygopro-7911-20261204.zip) | 12 月 4 日上线的卡库、规则脚本、禁限表、自定义双子扩展和超先行 30.2。 |
 
 ## 接入现有 SRVPro2
@@ -23,6 +23,6 @@
 
 亚马逊归档版已在 Windows 启动，`/healthz` 返回 HTTP 200。[健康检查记录](seat-archive-verified.json)
 
-盈彩月夜的解压验证和规则回归见[发布验收](raise-moon-verified.json)。
+盈彩月夜第五轮通过 37 个固定局面，并在隔离房间完成点名和出牌验证。[第五轮验收](https://github.com/AmicBeam/yu-gi-oh-analyser/pull/1) · [第四轮验收](raise-moon-verified.json)
 
 压缩包指纹见 [SHA256SUMS](SHA256SUMS)。12 月 4 日的线上对局见 [切换和验收记录](../7911-resource-upgrade-20261204/README.md)。
