@@ -1,0 +1,359 @@
+[
+  {
+    "opener": 70612015,
+    "effect": 70612015,
+    "selected": 50486289,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:70612015:1:SelectCard:50486289:0:1:*:effect:70612015"
+  },
+  {
+    "opener": 70612015,
+    "effect": 50486289,
+    "selected": 5059914,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:70612015:1:SelectCard:5059914:0:1:*:effect:50486289"
+  },
+  {
+    "opener": 70612015,
+    "effect": 5059914,
+    "selected": 44618916,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:70612015:1:SelectCard:44618916:0:1:*:effect:5059914"
+  },
+  {
+    "opener": 70612015,
+    "effect": 44618916,
+    "selected": 21899906,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:70612015:1:SelectCard:21899906:0:1:*:effect:44618916"
+  },
+  {
+    "opener": 70612015,
+    "effect": 17101624,
+    "selected": 57283005,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:70612015:1:SelectCard:57283005:0:1:*:effect:17101624"
+  },
+  {
+    "opener": 70612015,
+    "effect": 90139089,
+    "selected": 44618916,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:70612015:1:SelectCard:44618916:0:1:*:effect:90139089"
+  },
+  {
+    "opener": 50486289,
+    "effect": 50486289,
+    "selected": 5059914,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:50486289:1:SelectCard:5059914:0:1:*:effect:50486289"
+  },
+  {
+    "opener": 50486289,
+    "effect": 5059914,
+    "selected": 70612015,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:50486289:1:SelectCard:70612015:0:1:*:effect:5059914"
+  },
+  {
+    "opener": 50486289,
+    "effect": 70612015,
+    "selected": 44618916,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:50486289:1:SelectCard:44618916:0:1:*:effect:70612015"
+  },
+  {
+    "opener": 50486289,
+    "effect": 44618916,
+    "selected": 21899906,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:50486289:1:SelectCard:21899906:0:1:*:effect:44618916"
+  },
+  {
+    "opener": 50486289,
+    "effect": 17101624,
+    "selected": 57283005,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:50486289:1:SelectCard:57283005:0:1:*:effect:17101624"
+  },
+  {
+    "opener": 50486289,
+    "effect": 90139089,
+    "selected": 44618916,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:50486289:1:SelectCard:44618916:0:1:*:effect:90139089"
+  },
+  {
+    "opener": 44618916,
+    "effect": 44618916,
+    "selected": 21899906,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:44618916:1:SelectCard:21899906:0:1:*:effect:44618916"
+  },
+  {
+    "opener": 44618916,
+    "effect": 17101624,
+    "selected": 5059914,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:44618916:1:SelectCard:5059914:0:1:*:effect:17101624"
+  },
+  {
+    "opener": 44618916,
+    "effect": 5059914,
+    "selected": 70612015,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:44618916:1:SelectCard:70612015:0:1:*:effect:5059914"
+  },
+  {
+    "opener": 44618916,
+    "effect": 70612015,
+    "selected": 50486289,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:44618916:1:SelectCard:50486289:0:1:*:effect:70612015"
+  },
+  {
+    "opener": 44618916,
+    "effect": 50486289,
+    "selected": 57283005,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:44618916:1:SelectCard:57283005:0:1:*:effect:50486289"
+  },
+  {
+    "opener": 44618916,
+    "effect": 90139089,
+    "selected": 44618916,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:44618916:1:SelectCard:44618916:0:1:*:effect:90139089"
+  },
+  {
+    "opener": 44618916,
+    "effect": 84539520,
+    "selected": 5059914,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:44618916:1:SelectCard:5059914:0:1:*:effect:84539520"
+  },
+  {
+    "opener": 17101624,
+    "effect": 17101624,
+    "selected": 5059914,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:17101624:1:SelectCard:5059914:0:1:*:effect:17101624"
+  },
+  {
+    "opener": 17101624,
+    "effect": 5059914,
+    "selected": 70612015,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:17101624:1:SelectCard:70612015:0:1:*:effect:5059914"
+  },
+  {
+    "opener": 17101624,
+    "effect": 70612015,
+    "selected": 50486289,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:17101624:1:SelectCard:50486289:0:1:*:effect:70612015"
+  },
+  {
+    "opener": 17101624,
+    "effect": 50486289,
+    "selected": 57283005,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:17101624:1:SelectCard:57283005:0:1:*:effect:50486289"
+  },
+  {
+    "opener": 17101624,
+    "effect": 90139089,
+    "selected": 44618916,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:17101624:1:SelectCard:44618916:0:1:*:effect:90139089"
+  },
+  {
+    "opener": 17101624,
+    "effect": 44618916,
+    "selected": 21899906,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:17101624:1:SelectCard:21899906:0:1:*:effect:44618916"
+  },
+  {
+    "opener": 17101624,
+    "effect": 32807846,
+    "selected": 70612015,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:17101624:1:SelectCard:70612015:0:1:*:effect:32807846"
+  },
+  {
+    "opener": 84539520,
+    "effect": 50486289,
+    "selected": 5059914,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:84539520:1:SelectCard:5059914:0:1:*:effect:50486289"
+  },
+  {
+    "opener": 84539520,
+    "effect": 5059914,
+    "selected": 44618916,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:84539520:1:SelectCard:44618916:0:1:*:effect:5059914"
+  },
+  {
+    "opener": 84539520,
+    "effect": 44618916,
+    "selected": 21899906,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:84539520:1:SelectCard:21899906:0:1:*:effect:44618916"
+  },
+  {
+    "opener": 84539520,
+    "effect": 17101624,
+    "selected": 57283005,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:84539520:1:SelectCard:57283005:0:1:*:effect:17101624"
+  },
+  {
+    "opener": 84539520,
+    "effect": 90139089,
+    "selected": 44618916,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:84539520:1:SelectCard:44618916:0:1:*:effect:90139089"
+  },
+  {
+    "opener": 57312333,
+    "effect": 57312333,
+    "selected": 70612015,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:57312333:1:SelectCard:70612015:0:1:*:effect:57312333"
+  },
+  {
+    "opener": 57312333,
+    "effect": 70612015,
+    "selected": 50486289,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:57312333:1:SelectCard:50486289:0:1:*:effect:70612015"
+  },
+  {
+    "opener": 57312333,
+    "effect": 50486289,
+    "selected": 5059914,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:57312333:1:SelectCard:5059914:0:1:*:effect:50486289"
+  },
+  {
+    "opener": 57312333,
+    "effect": 5059914,
+    "selected": 44618916,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:57312333:1:SelectCard:44618916:0:1:*:effect:5059914"
+  },
+  {
+    "opener": 57312333,
+    "effect": 44618916,
+    "selected": 21899906,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:57312333:1:SelectCard:21899906:0:1:*:effect:44618916"
+  },
+  {
+    "opener": 57312333,
+    "effect": 17101624,
+    "selected": 57283005,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:57312333:1:SelectCard:57283005:0:1:*:effect:17101624"
+  },
+  {
+    "opener": 57312333,
+    "effect": 90139089,
+    "selected": 44618916,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:57312333:1:SelectCard:44618916:0:1:*:effect:90139089"
+  },
+  {
+    "opener": 32807846,
+    "effect": 32807846,
+    "selected": 70612015,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:32807846:1:SelectCard:70612015:0:1:*:effect:32807846"
+  },
+  {
+    "opener": 32807846,
+    "effect": 70612015,
+    "selected": 50486289,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:32807846:1:SelectCard:50486289:0:1:*:effect:70612015"
+  },
+  {
+    "opener": 32807846,
+    "effect": 50486289,
+    "selected": 5059914,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:32807846:1:SelectCard:5059914:0:1:*:effect:50486289"
+  },
+  {
+    "opener": 32807846,
+    "effect": 5059914,
+    "selected": 44618916,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:32807846:1:SelectCard:44618916:0:1:*:effect:5059914"
+  },
+  {
+    "opener": 32807846,
+    "effect": 44618916,
+    "selected": 21899906,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:32807846:1:SelectCard:21899906:0:1:*:effect:44618916"
+  },
+  {
+    "opener": 32807846,
+    "effect": 17101624,
+    "selected": 57283005,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:32807846:1:SelectCard:57283005:0:1:*:effect:17101624"
+  },
+  {
+    "opener": 32807846,
+    "effect": 90139089,
+    "selected": 44618916,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:32807846:1:SelectCard:44618916:0:1:*:effect:90139089"
+  },
+  {
+    "opener": "double-curse",
+    "effect": 70612015,
+    "selected": 50486289,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:double-curse:1:SelectCard:50486289:0:1:*:effect:70612015"
+  },
+  {
+    "opener": "double-curse",
+    "effect": 50486289,
+    "selected": 5059914,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:double-curse:1:SelectCard:5059914:0:1:*:effect:50486289"
+  },
+  {
+    "opener": "double-curse",
+    "effect": 44618916,
+    "selected": 21899906,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:double-curse:1:SelectCard:21899906:0:1:*:effect:44618916"
+  },
+  {
+    "opener": "double-curse",
+    "effect": 90139089,
+    "selected": 84539520,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:double-curse:1:SelectCard:84539520:0:1:*:effect:90139089"
+  },
+  {
+    "opener": "double-curse",
+    "effect": 17101624,
+    "selected": 57283005,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:double-curse:1:SelectCard:57283005:0:1:*:effect:17101624"
+  },
+  {
+    "opener": "double-curse",
+    "effect": 57312333,
+    "selected": 70612015,
+    "support": 1,
+    "key": "csharp:amazon:opening-cherubini:double-curse:1:SelectCard:70612015:0:1:*:effect:57312333"
+  }
+]
