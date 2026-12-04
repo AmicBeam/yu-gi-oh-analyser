@@ -211,4 +211,10 @@ NODE_PATH=/path/to/fixture/node_modules node ygo-windbot/experiment/train-unifie
 node ygo-windbot/tests/raise-moon.cjs "$FIXTURE" "$PACKAGE/windbot/WindBot.exe" "$RESOURCES/ygopro"
 ~~~
 
-用例覆盖本家主动抽牌 C1、群星与未眠之城安排牌顶、额外怪兽区的一掷乾坤、后续千金大奖、手坑与战斗决策。重新构建发布版时，使用 WindBot 基线 `6abb46a36a1da10fa37521ff2bb37c63aa90fcb9`、仓库的 `loopback.patch` 和 `RaiseMoonExecutor.cs`，以 .NET Framework 4.8 引用程序集编译，启用 `SQLITE_STANDARD` 和 `TRACE`。Windows 原生 SQLite、合并卡库及默认对话文件随包提供。
+这组用例使用[第五轮候选包](../../artifacts/7911-bot-deployment-20261204/raise-moon-7911-20261205-r5.zip)。除了本家抽牌 C1、牌顶安排和超量路线，还会检查以下实际结算结果。
+
+- 额外区已有一掷乾坤时，群星取第一张辉煌并盖下。手中已有辉煌时保住陷阱，群星继续找怪。
+- 增殖的G、水母、山雀、豹猫分别按召唤来源计算送抽。两种效果同时生效、灰流丽无效手坑、大姐改写手坑和跨回合都单独验证。
+- 超越龙战破大姐时，墓地抽牌能在新连锁 C1 发动。另一个固定局面让对方的战破必发效果占据 C1，验证人机在引擎提供的 C2 窗口选择放弃。
+
+重新构建发布版时，使用 WindBot 基线 `6abb46a36a1da10fa37521ff2bb37c63aa90fcb9`、仓库的 `loopback.patch` 和 `RaiseMoonExecutor.cs`，以 .NET Framework 4.8 引用程序集编译，启用 `SQLITE_STANDARD` 和 `TRACE`。Windows 原生 SQLite、合并卡库及默认对话文件随包提供。
