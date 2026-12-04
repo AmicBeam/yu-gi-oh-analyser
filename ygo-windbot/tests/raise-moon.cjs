@@ -13,6 +13,7 @@ const cielo = 75934716, carol = 11333460, lapi = 47828069, blade = 74212164;
 const stars = 46983930, city = 72978038, boss = 73090586, winnings = 9484285;
 const brilliance = 9362643, maxxC = 23434538, fuwalos = 42141493, meowls = 87126721;
 const gigant = 67745632, shiningFlareWingman = 25366484;
+const redEyes = 17242022, timeWizardSpell = 40235813;
 const fallen = 30271097, albion = 87746184, purulia = 84192580;
 const nibiru = 27204311, soulCharge = 54447022, manju = 95492061, magicianOfBlackChaos = 44001993;
 const upstart = 70368879, elf = 15025844, veiler = 97268402, ash = 14558127, squeeze = 47605577;
@@ -35,9 +36,9 @@ async function play(core, windbot, deck, test) {
     const own = fixedDeck(deck, test.hand, test.top || [], field.filter(c => c.player === bot).map(c => c.code));
     const handTraps = [].concat(test.pressure || []);
     const opponentOpener = test.normalSummon || test.spell || (test.ashCarol ? ash : upstart);
-    const opponentHand = handTraps.length ? handTraps : [opponentOpener];
+    const opponentHand = test.opponentHand || (handTraps.length ? handTraps : [opponentOpener]);
     const other = { main: [...opponentHand, test.normalSummon === manju ? magicianOfBlackChaos : elf,
-        ...Array(39 - opponentHand.length).fill(elf)], extra: [], startHand: opponentHand.length };
+        ...Array(39 - opponentHand.length).fill(elf)], extra: test.opponentExtra || [], startHand: opponentHand.length };
     const decks = bot === 0 ? [own, other] : [other, own];
     const duel = openDuel(core, { ...decks[0], opponent: decks[1], field, draw_seed: 7 });
     const events = { chains: [], summons: [], returns: [], draws: [], declined: [], disabled: [], grave: [], sets: [], enemyDraws: [], enemyChains: [], gravePrompts: [] };
@@ -93,7 +94,9 @@ async function play(core, windbot, deck, test) {
                 } else if (name === 'SelectIdleCmd') {
                     const spell = turn >= (test.spellTurn || 1) && msg.activatableCards.find(c => c.code === (test.spell || upstart));
                     const summon = msg.summonableCards.find(c => c.code === test.normalSummon);
-                    if (summon) response = msg.prepareResponse(P.IdleCmdType.SUMMON, summon);
+                    const dragon = msg.spSummonableCards.find(c => c.code === redEyes);
+                    if (dragon) response = msg.prepareResponse(P.IdleCmdType.SPSUMMON, dragon);
+                    else if (summon) response = msg.prepareResponse(P.IdleCmdType.SUMMON, summon);
                     else if (spell) response = msg.prepareResponse(P.IdleCmdType.ACTIVATE, spell);
                     else response = msg.prepareResponse(test.attack && msg.canBp ? P.IdleCmdType.TO_BP : P.IdleCmdType.TO_EP);
                 } else if (name === 'SelectBattleCmd') {
@@ -103,6 +106,15 @@ async function play(core, windbot, deck, test) {
                     const interrupt = test.ashCarol && chain.get(links) === carol && msg.chains.find(c => c.code === ash);
                     const handTrap = msg.chains.find(c => handTraps.includes(c.code));
                     response = msg.prepareResponse(handTrap || interrupt || msg.chains.find(c => c.code === manju || c.forced));
+                } else if (name === 'SelectEffectYn' && msg.code === redEyes) {
+                    response = msg.prepareResponse(test.useRedEyesTrigger);
+                } else if (test.spell === timeWizardSpell && name === 'SelectOption') {
+                    const destructionMode = timeWizardSpell * 16 + 2;
+                    response = msg.prepareResponse(msg.options.includes(destructionMode) ? destructionMode : msg.options[0]);
+                } else if (test.spell === timeWizardSpell && name === 'SelectUnselectCard') {
+                    response = msg.prepareResponse(msg.selectableCards.find(c => c.code === boss));
+                } else if (test.spell === timeWizardSpell && name === 'SelectCard') {
+                    response = msg.prepareResponse([msg.cards.find(c => c.code === elf)]);
                 } else if (name === 'SelectEffectYn' && msg.code === manju) {
                     response = msg.prepareResponse(true);
                 } else if (test.attack && name === 'SelectCard' && msg.cards.some(c => c.code === boss)) {
@@ -128,7 +140,26 @@ async function play(core, windbot, deck, test) {
     }
 }
 
+function redEyesTribute(useRedEyesTrigger) {
+    return {
+        name: useRedEyesTrigger ? '超越黑龙拉怪占C1，大姐墓地连C2抽到希耶娜' : '超越黑龙放弃拉怪，大姐在C1抽到希耶娜并自跳',
+        bot: 1, hand: [], top: [blade], spell: timeWizardSpell, opponentHand: [timeWizardSpell, elf],
+        opponentExtra: [redEyes], field: [fieldCard(boss, 1, 5), fieldCard(blade, 1), fieldCard(elf, 0)],
+        useRedEyesTrigger,
+        check(e) {
+            assert(e.grave.includes(boss));
+            assert.equal(e.enemyChains.includes(redEyes), useRedEyesTrigger);
+            const link = useRedEyesTrigger ? 2 : 1;
+            assert(e.chains.some(([id, desc, n]) => id === boss && desc === boss * 16 + 3 && n === link));
+            assert.deepEqual(e.draws, [blade]);
+            assert.equal(e.summons.some(([id]) => id === blade), !useRedEyesTrigger);
+        },
+    };
+}
+
 const cases = [
+    redEyesTribute(false),
+    redEyesTribute(true),
     { name: '超越龙战破额外区一掷乾坤后，墓地效果在新连锁抽一张', hand: [veiler], top: [veiler],
         field: [fieldCard(boss, 0, 5), fieldCard(gigant, 1)], attack: gigant, endTurn: 3,
         check(e) {
@@ -137,12 +168,12 @@ const cases = [
             assert(e.chains.some(([id, desc, n]) => id === boss && desc === boss * 16 + 3 && n === 1));
             assert.deepEqual(e.draws, [veiler]);
         } },
-    { name: '同一战破时点对方必发效果占C1，大姐墓地可连锁但按抽卡策略放弃C2', hand: [veiler], top: [veiler],
+    { name: '同一战破时点对方必发效果占C1，大姐墓地连C2抽一张', hand: [veiler], top: [veiler],
         field: [fieldCard(boss, 0, 5), fieldCard(shiningFlareWingman, 1)], attack: shiningFlareWingman, endTurn: 3,
         check(e) {
             assert(e.enemyChains.includes(shiningFlareWingman) && e.grave.includes(boss));
-            assert(e.gravePrompts.some(([links, accepted]) => links === 1 && !accepted) || e.declined.includes(boss));
-            assert(!e.chains.some(([id]) => id === boss) && e.draws.length === 0);
+            assert(e.chains.some(([id, desc, n]) => id === boss && desc === boss * 16 + 3 && n === 2));
+            assert.deepEqual(e.draws, [veiler]);
         } },
     { name: '已有额外区一掷乾坤时群星优先堆辉煌并实际盖下', hand: [stars, city, lapi],
         field: [fieldCard(boss, 0, 5)], check(e) {

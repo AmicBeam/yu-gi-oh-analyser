@@ -215,6 +215,6 @@ node ygo-windbot/tests/raise-moon.cjs "$FIXTURE" "$PACKAGE/windbot/WindBot.exe" 
 
 - 额外区已有一掷乾坤时，群星取第一张辉煌并盖下。手中已有辉煌时保住陷阱，群星继续找怪。
 - 增殖的G、水母、山雀、豹猫分别按召唤来源计算送抽。两种效果同时生效、灰流丽无效手坑、大姐改写手坑和跨回合都单独验证。
-- 超越龙战破大姐时，墓地抽牌能在新连锁 C1 发动。另一个固定局面让对方的战破必发效果占据 C1，验证人机在引擎提供的 C2 窗口选择放弃。
+- 真红眼超越黑龙解放大姐后，黑龙放弃拉怪时，大姐在 C1 抽到希耶娜并自跳。黑龙在 C1 拉怪时，大姐在 C2 抽到希耶娜并留在手里。战破大姐也分别验证空连锁和对方必发效果占 C1 的情况。
 
 重新构建发布版时，使用 WindBot 基线 `6abb46a36a1da10fa37521ff2bb37c63aa90fcb9`、仓库的 `loopback.patch` 和 `RaiseMoonExecutor.cs`，以 .NET Framework 4.8 引用程序集编译，启用 `SQLITE_STANDARD` 和 `TRACE`。Windows 原生 SQLite、合并卡库及默认对话文件随包提供。

@@ -24,7 +24,9 @@ namespace WindBot.Game.AI.Decks
 
         public RaiseMoonExecutor(GameAI ai, Duel duel) : base(ai, duel)
         {
-            // If simultaneous triggers are offered, put the draw at CL1 first.
+            // Take the grave trigger at CL1 if we can choose the order. This window cannot be deferred.
+            AddExecutor(ExecutorType.Activate, NoMoreBets, () => Card.Location == CardLocation.Grave
+                && (Effect(3) || ActivateDescription == -1) && CanDraw());
             AddExecutor(ExecutorType.Activate, Carol, () => FieldTrigger(2) && DrawAtChainOne());
             AddExecutor(ExecutorType.Activate, Lapi, () => FieldTrigger(1) && DrawAtChainOne());
             foreach (int id in DrawSummons)
@@ -77,8 +79,9 @@ namespace WindBot.Game.AI.Decks
         // Generic trigger prompts (221 on the wire) arrive as -1 in WindBot.
         private bool FieldTrigger(int index) => Card.Location == CardLocation.MonsterZone && (Effect(index) || ActivateDescription == -1);
 
-        private bool DrawAtChainOne() => Duel.CurrentChain.Count == 0 && Bot.Deck.Count > 0
-            && DefaultCheckWhetherBotCanDraw() && !Card.IsDisabled();
+        private bool CanDraw() => Bot.Deck.Count > 0 && DefaultCheckWhetherBotCanDraw() && !Card.IsDisabled();
+
+        private bool DrawAtChainOne() => Duel.CurrentChain.Count == 0 && CanDraw();
 
         private bool ExtraZoneFree() => Bot.GetMonstersInExtraZone().Count == 0 &&
             (Enemy.MonsterZone[5] == null || Enemy.MonsterZone[6] == null);
@@ -153,7 +156,7 @@ namespace WindBot.Game.AI.Decks
                 _replacedLink = Duel.GetCurrentSolvingChainInfo();
                 return true;
             }
-            return (Effect(2) || Effect(3) || Card.Location == CardLocation.Grave && ActivateDescription == -1) && DrawAtChainOne();
+            return Effect(2) && DrawAtChainOne();
         }
 
         public override void OnChainSolved(int chainIndex)
