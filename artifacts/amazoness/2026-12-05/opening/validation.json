@@ -1,0 +1,37 @@
+{
+  "fixed": 15,
+  "holdout": {
+    "count": 24,
+    "better": 2,
+    "equal": 22,
+    "worse": 0,
+    "publishedMean": 2.633,
+    "candidateMean": 2.921,
+    "maxCandidateResponseMs": 135
+  },
+  "stratified": {
+    "count": 20,
+    "better": 16,
+    "equal": 3,
+    "worse": 1,
+    "publishedMean": 1.4,
+    "candidateMean": 4.06,
+    "maxCandidateResponseMs": 137
+  },
+  "match": {
+    "count": 12,
+    "amazonessWins": {
+      "published": 2,
+      "candidate": 2
+    }
+  },
+  "files": {
+    "amazoness-7911-20261204.zip": "5b889bd78f224cd20a0f74fed1b606f618685d857f742d779673057f954b4350",
+    "ygopro-7911-20261204.zip": "e5ae8ed30f4e717dc48fab5bb370fca8836977134dfcfd80448e5c75f22c080b",
+    "WindBot.exe": "af6d9ed96a8d5cc7c6102ad5483555731fd9763629c69b2064058b02fc8caf9b",
+    "AmazonessOpening.dll": "24825f0fe05e61b182602126669283ef15b3a4356758e8e9e4206a857daa29d7",
+    "AI_Amazoness.ydk": "efeb04d32b6e8c29f5420cd08f8bd7d8d512d1327781fbc335e52037af03cf64",
+    "amazoness-opening-7911.zip": "f7c5d2b509f33c4f6accded156c05a599a4b8181b7c7b63b98a66b26175518c2"
+  },
+  "score": "Swordmaster, Baronne, equipped Georg, live Rescue and Formation, and resolved Dugares draws"
+}

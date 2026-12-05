@@ -1,6 +1,6 @@
 'use strict';
 
-// node senet-matchups.cjs [--deck NAME] [--trace] [--amazoness-service URL GAME_PORT] FIXTURE BOT_EXE OPPONENT EXECUTOR SEEDS DATA [DATA...]
+// node senet-matchups.cjs [--deck NAME] [--trace] [--amazoness-service URL GAME_PORT] [--bot-amazoness-service URL GAME_PORT] FIXTURE BOT_EXE OPPONENT EXECUTOR SEEDS DATA [DATA...]
 // OPPONENT is a WindBot executable, or an Amazoness sidecar model inside its runtime's Models directory.
 // With --amazoness-service, pass the published AmazonessSeat.exe and its configured local game port.
 // Emits one JSON row per seed and seat. Both seats use the same five-card hands.
@@ -45,7 +45,7 @@ function openAmazoness(player, cardReader, model, extra) {
     };
 }
 
-async function play(engine, exe, opponent, oppName, seed, bot, deckName, trace) {
+async function play(engine, exe, opponent, oppName, seed, bot, deckName, trace, botService) {
     const decks = [], seats = [];
     decks[bot] = readDeck(path.dirname(exe), deckName, seed);
     decks[1 - bot] = readDeck(opponent.runtime, oppName, seed ^ 0x57494e44);
@@ -66,7 +66,7 @@ async function play(engine, exe, opponent, oppName, seed, bot, deckName, trace) 
             }
             const replaySeed = player === bot ? seed : seed ^ 0x57494e44;
             const seatDeck = player === bot ? deckName : oppName;
-            const service = player !== bot && opponent.service;
+            const service = player === bot ? botService : opponent.service;
             seats[player] = await openWindBot(player === bot ? exe : opponent.file, { decks, startLp: 8000, startupTimeoutMs: 45000,
                 responseTimeoutMs: seatDeck === 'Twins' || seatDeck === 'Twins2' || service ? 60000 : undefined, replaySeed, ...service },
                 line => { diagnostics.push(line.trim()); if (diagnostics.length > 20) diagnostics.shift(); },
@@ -140,34 +140,41 @@ async function play(engine, exe, opponent, oppName, seed, bot, deckName, trace) 
     }
 }
 
+function amazonessService(url, port) {
+    const endpoint = new URL(url);
+    const serviceRoomPort = Number(port);
+    assert(Number.isInteger(serviceRoomPort) && serviceRoomPort > 0 && serviceRoomPort <= 65535);
+    endpoint.search = new URLSearchParams({ deck: 'Amazoness', name: 'Amazoness',
+        password: 'AIJOIN#Amazoness001', version: '4962', hand: '1' });
+    return {
+        serviceRoomPort,
+        async requestJoin() {
+            const res = await fetch(endpoint, { signal: AbortSignal.timeout(10000) });
+            const body = await res.text();
+            if (!res.ok) throw Error('Amazoness seat returned ' + res.status + ': ' + body);
+        },
+    };
+}
+
 async function main() {
     const args = process.argv.slice(2);
     let deckName = 'Senet';
     if (args[0] === '--deck') { args.shift(); deckName = args.shift(); }
     const trace = args[0] === '--trace';
     if (trace) args.shift();
-    let service;
-    if (args[0] === '--amazoness-service') {
-        args.shift();
-        const endpoint = new URL(args.shift());
-        const serviceRoomPort = Number(args.shift());
-        assert(Number.isInteger(serviceRoomPort) && serviceRoomPort > 0 && serviceRoomPort <= 65535);
-        endpoint.search = new URLSearchParams({ deck: 'Amazoness', name: 'Amazoness',
-            password: 'AIJOIN#Amazoness001', version: '4962', hand: '1' });
-        service = {
-            serviceRoomPort,
-            async requestJoin() {
-                const res = await fetch(endpoint, { signal: AbortSignal.timeout(10000) });
-                const body = await res.text();
-                if (!res.ok) throw Error('Amazoness seat returned ' + res.status + ': ' + body);
-            },
-        };
+    let service, botService;
+    while (args[0] === '--amazoness-service' || args[0] === '--bot-amazoness-service') {
+        const option = args.shift();
+        const connection = amazonessService(args.shift(), args.shift());
+        if (option === '--amazoness-service') service = connection;
+        else botService = connection;
     }
     const [fixture, exe, opponent, name, seeds, ...data] = args;
-    assert(deckName && data.length && seeds, 'Usage: [--deck NAME] [--trace] [--amazoness-service URL GAME_PORT] FIXTURE BOT_EXE OPPONENT OPPONENT_NAME SEEDS DATA [DATA...]');
+    assert(deckName && data.length && seeds, 'Usage: [--deck NAME] [--trace] [--amazoness-service URL GAME_PORT] [--bot-amazoness-service URL GAME_PORT] FIXTURE BOT_EXE OPPONENT OPPONENT_NAME SEEDS DATA [DATA...]');
     const file = path.resolve(opponent);
     const other = { file, runtime: path.dirname(file), service };
     if (service) assert(name === 'Amazoness' && path.basename(file) === 'AmazonessSeat.exe');
+    if (botService) assert(deckName === 'Amazoness' && path.basename(exe) === 'AmazonessSeat.exe');
     if (path.extname(file) === '.json') {
         assert.equal(name, 'Amazoness');
         other.runtime = path.dirname(other.runtime);
@@ -178,10 +185,13 @@ async function main() {
     const { engineErrors } = engine;
     for (const seed of seeds.split(',').map(Number)) for (const bot of [0, 1]) {
         engineErrors.clear();
-        const row = await play(engine, path.resolve(exe), other, name, seed, bot, deckName, trace);
+        const row = await play(engine, path.resolve(exe), other, name, seed, bot, deckName, trace, botService);
         if (engineErrors.size) row.engineErrors = [...engineErrors];
         console.log(JSON.stringify(row));
         if (row.error || row.engineErrors) process.exitCode = 1;
     }
 }
-main().catch(error => { console.error(error); process.exitCode = 1; });
+if (require.main === module)
+    main().catch(error => { console.error(error); process.exitCode = 1; });
+
+module.exports = { amazonessService, readDeck };

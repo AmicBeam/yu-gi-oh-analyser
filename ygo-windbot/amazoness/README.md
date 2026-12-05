@@ -1,6 +1,6 @@
 # 亚马逊 WindBot
 
-当前线上入口已接入通过隔离服验收的 Node 规则版和标准展开路线。女帝王 Lua 已同步更新。公网点名入房与实际出牌记录见 上线验收（本机 `artifacts/amazoness/2026-11-27/full-prelaunch/deployment/online-amazoness.json`）。训练候选保留在本机。猜拳胜出固定选择先攻。标准路线与普通策略共用召唤表示及效果可用性规则。
+7911 的 2026-12-04 归档使用 AmazonessSeat、WindBot 和 QuickJS 权重。本轮先攻展开迭代以该版本为基线，构建与复测见[嵌入版策略](embedded/README.md)。下方保留 11 月 27 日的 Node 规则版及其验收记录。
 
 7911 房间的房主可输入 `/ai 亚马逊`。该入口在 SRVPro2 名单中设为隐藏。牌表沿用「亚马逊人机.ydk」的 40 张主卡、15 张额外和空副卡。
 
