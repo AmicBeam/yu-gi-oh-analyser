@@ -14,6 +14,14 @@ function compareTurn(a, b, opening = false) {
     return axis < 0 ? 0 : (a[axis] ?? 0) - (b[axis] ?? 0);
 }
 
+const CLEAR_POINTS = 10;
+function compareRoutes(a,b) {
+    if (a.lethal && b.lethal) return 0;
+    return Number(a.lethal)-Number(b.lethal) ||
+        CLEAR_POINTS*(a.cleared-b.cleared)+a.retained-b.retained ||
+        a.damage-b.damage || (a.subscore??0)-(b.subscore??0);
+}
+
 function tieScore(evidence, weights = {}) {
     const caps = { resources: 4, conversion: 3, timing: 2, resilience: 2 };
     const details = {};
@@ -54,4 +62,4 @@ function verifyTiedRoutes(routes, replay, limit = 8) {
     }
 }
 
-module.exports = { compareTurn, turnAxis, tieScore, verifyTiedRoutes };
+module.exports = { CLEAR_POINTS, compareRoutes, compareTurn, turnAxis, tieScore, verifyTiedRoutes };
