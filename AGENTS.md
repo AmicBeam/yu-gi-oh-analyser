@@ -5,6 +5,7 @@ Use this map to find the repository skill for the requested task. Skill definiti
 | Task | Skill | Module |
 | --- | --- | --- |
 | Analyze a YDK and produce a report | [ygo-deck-analyze](skills/ygo-deck-analyze/SKILL.md) | [Analysis and utilities](skills/README.md) |
+| Run BO1 win rates from a new YDK | [ygo-deck-analyze](skills/ygo-deck-analyze/SKILL.md) | [Automated YDK runner](ygo-windbot/experiment/ydk-winrate/README.md) |
 | Look up cards or export YDK card data | [ygo-db](skills/ygo-db/SKILL.md) | [ygo-db/](ygo-db/README.md) |
 | Download tournament decklists | [ygoprodeck-get-meta](skills/ygoprodeck-get-meta/SKILL.md) | [YGOPRODeck fetcher](skills/ygoprodeck-get-meta/) |
 | Build a custom card expansion | [ygo-ypk](skills/ygo-ypk/SKILL.md) | [ygo-ypk/](ygo-ypk/README.md) |

@@ -88,6 +88,8 @@ function engineOptions(msg, state, policy) {
                 .map(bit => option(String(bit), msg.prepareResponse(bit), bit === 1 ? 3 : 1));
         case 'SelectOption':
             return msg.options.map((desc, i) => option(String(desc), msg.prepareResponse(index(i))));
+        case 'SortCard':
+            return [option('sort', msg.prepareResponse(msg.cards.map((_, i) => index(i))))];
         case 'AnnounceCard':
             // Crossout needs a copy in the deck. The engine checks each declaration.
             return state.declarations.map(code => option(String(code), msg.prepareResponse(code),

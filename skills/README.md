@@ -8,7 +8,7 @@ The source of truth for repository skills. The root `.agents/skills/` entries li
 
 | Skill | Description |
 | --- | --- |
-| [ygo-deck-analyze](ygo-deck-analyze/SKILL.md) | Orchestrates the complete deck analysis pipeline from YDK to report. |
+| [ygo-deck-analyze](ygo-deck-analyze/SKILL.md) | Analyzes a YDK and can run automatic strategy validation and BO1 win-rate reporting. |
 | [ygo-db](ygo-db/SKILL.md) | Looks up cards or exports YDK card data using the Go CLI. |
 | [ygoprodeck-get-meta](ygoprodeck-get-meta/SKILL.md) | Downloads tournament decks as JSON or YDK for TCG, OCG, or Genesys. |
 | [ygo-ypk](ygo-ypk/SKILL.md) | Builds and checks a custom-card expansion from local resources. Requires the repository checkout. |
@@ -29,6 +29,10 @@ The source of truth for repository skills. The root `.agents/skills/` entries li
 | **starter-probability** | Calculates the probability of drawing specific cards (starters, hand traps) in a 5-card starting hand using hypergeometric distribution. |
 | **count-deck** | Counts cards in main deck, extra deck, and side deck from a YDK file. |
 | **simple-calculator** | Basic arithmetic calculations (+, -, *, /). |
+
+## YDK Win-Rate Pipeline
+
+Run `node ygo-windbot/experiment/ydk-winrate/run.cjs /absolute/deck.ydk` from the checkout. See the [runner and its qualification stages](../ygo-windbot/experiment/ydk-winrate/README.md).
 
 ## Analysis Pipeline
 
